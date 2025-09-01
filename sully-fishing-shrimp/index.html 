@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sully Fishing Shrimp</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0a3d62, #1e5f8a, #0a3d62);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        header {
+            background: linear-gradient(to right, #3498db, #2ecc71);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            border-bottom: 5px solid #f1c40f;
+        }
+        
+        header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            letter-spacing: 1px;
+        }
+        
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+        
+        .credits {
+            position: absolute;
+            bottom: 10px;
+            right: 20px;
+            font-size: 0.9rem;
+            opacity: 0.8;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 3px 8px;
+            border-radius: 10px;
+        }
+        
+        .screen {
+            padding: 30px;
+            display: none;
+            min-height: 500px;
+        }
+        
+        .active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .menu-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        button {
+            padding: 15px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        .btn-start {
+            background: #2ecc71;
+        }
+        
+        .btn-leaderboard {
+            background: #f39c12;
+        }
+        
+        .btn-tips {
+            background: #9b59b6;
+        }
+        
+        .btn-how {
+            background: #e74c3c;
+        }
+        
+        .btn-back {
+            background: #7f8c8d;
+        }
+        
+        .btn-stop {
+            background: #e74c3c;
+        }
+        
+        .input-container {
+            text-align: center;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            font-size: 1.1rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        input:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 8px rgba(52, 152, 219, 0.5);
+            outline: none;
+        }
+        
+        .difficulty-selector {
+            margin: 20px 0;
+        }
+        
+        .difficulty-btn {
+            width: 100%;
+            margin: 10px 0;
+            text-align: left;
+            padding-left: 20px;
+            transition: transform 0.2s;
+        }
+        
+        .difficulty-btn:hover {
+            transform: scale(1.02);
+        }
+        
+        .difficulty-easy {
+            background: #2ecc71;
+        }
+        
+        .difficulty-medium {
+            background: #f39c12;
+        }
+        
+        .difficulty-hard {
+            background: #e74c3c;
+        }
+        
+        .game-ui {
+            display: flex;
+            justify-content: space-between;
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            flex-wrap: wrap;
+        }
+        
+        .game-ui > div {
+            margin: 5px 10px;
+        }
+        
+        #gameCanvas {
+            display: block;
+            margin: 0 auto;
+            border: 3px solid #2c3e50;
+            border-radius: 10px;
+            background: linear-gradient(to bottom, #64b3f4, #1a2a6c);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .game-instructions {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: #666;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+            border-left: 3px solid #3498db;
+        }
+        
+        .hidden-section {
+            background: #f9f9f9;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 25px;
+            border-left: 4px solid #3498db;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .hidden-section h3 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        
+        .hidden-section ul, .hidden-section ol {
+            padding-left: 20px;
+            margin: 10px 0;
+        }
+        
+        .hidden-section li {
+            margin: 12px 0;
+            line-height: 1.5;
+        }
+        
+        .leaderboard-container {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 10px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: #3498db;
+            color: white;
+            font-weight: bold;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .difficulty-cell {
+            font-weight: bold;
+            padding: 3px 10px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        .difficulty-cell.easy {
+            background: #2ecc71;
+            color: white;
+        }
+        
+        .difficulty-cell.medium {
+            background: #f39c12;
+            color: white;
+        }
+        
+        .difficulty-cell.hard {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .no-scores {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-style: italic;
+        }
+        
+        .shrimp-icon {
+            display: inline-block;
+            width: 20px;
+            height: 10px;
+            background: #e74c3c;
+            border-radius: 50%;
+            margin: 0 5px;
+        }
+        
+        @media (max-width: 768px) {
+            .menu-buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            #gameCanvas {
+                width: 100%;
+                height: auto;
+            }
+            
+            .game-ui {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            header h1 {
+                font-size: 2.2rem;
+            }
+        }
+        
+        .water-animation {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 20px;
+            background: linear-gradient(to bottom, transparent, rgba(173, 216, 230, 0.3));
+            animation: waterFlow 3s infinite linear;
+        }
+        
+        @keyframes waterFlow {
+            0% { background-position: 0 0; }
+            100% { background-position: 100px 0; }
+        }
+        
+        .bubbles {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+        }
+        
+        .bubble {
+            width: 10px;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            animation: bubbleRise 4s infinite ease-in;
+        }
+        
+        @keyframes bubbleRise {
+            0% { transform: translateY(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 0.5; }
+            100% { transform: translateY(-100vh); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎣 Sully Fishing Shrimp</h1>
+            <p>Catch as many shrimp as you can before time runs out!</p>
+            <div class="credits">Created by @dikhads</div>
+        </header>
+        
+        <!-- Main Menu -->
+        <div id="mainMenu" class="screen active">
+            <div class="menu-buttons">
+                <button class="btn-start" onclick="showScreen('nameScreen')">
+                    <span>🎮</span> Start Game
+                </button>
+                <button class="btn-leaderboard" onclick="showScreen('leaderboardScreen')">
+                    <span>🏆</span> Leaderboard
+                </button>
+                <button class="btn-tips" onclick="toggleSection('tipsSection')">
+                    <span>💡</span> Tips & Tricks
+                </button>
+                <button class="btn-how" onclick="toggleSection('howToSection')">
+                    <span>❓</span> How to Play
+                </button>
+            </div>
+            
+            <!-- Tips Section -->
+            <div id="tipsSection" class="hidden-section">
+                <h3><span>💡</span> Pro Shrimp Catching Tips</h3>
+                <ul>
+                    <li>Focus on larger shrimp for more points <span class="shrimp-icon"></span><span class="shrimp-icon"></span><span class="shrimp-icon"></span></li>
+                    <li>Watch shrimp movement patterns - they change direction randomly</li>
+                    <li>Don't wait too long - time is limited! ⏱️</li>
+                    <li>On hard difficulty, focus on slower-moving shrimp first</li>
+                    <li>Position your hook where shrimp are likely to swim</li>
+                    <li>Small shrimp = 10 pts, Medium = 20 pts, Large = 30 pts</li>
+                </ul>
+            </div>
+            
+            <!-- How to Play Section -->
+            <div id="howToSection" class="hidden-section">
+                <h3><span>🎮</span> How to Play Sully Fishing Shrimp</h3>
+                <ol>
+                    <li>Select difficulty level (Easy, Medium, Hard)</li>
+                    <li>Enter your player name</li>
+                    <li>Click in the water to cast your fishing line</li>
+                    <li>Click again to reel in your line</li>
+                    <li>Catch as many shrimp as possible before time runs out!</li>
+                    <li>Watch your score climb on the leaderboard 🏆</li>
+                </ol>
+            </div>
+            
+            <div class="bubbles">
+                <div class="bubble" style="animation-delay: 0s; left: 10%"></div>
+                <div class="bubble" style="animation-delay: 1s; left: 30%"></div>
+                <div class="bubble" style="animation-delay: 2s; left: 50%"></div>
+                <div class="bubble" style="animation-delay: 3s; left: 70%"></div>
+                <div class="bubble" style="animation-delay: 4s; left: 90%"></div>
+            </div>
+        </div>
+        
+        <!-- Name Input Screen -->
+        <div id="nameScreen" class="screen">
+            <div class="input-container">
+                <h2>Enter Your Player Name</h2>
+                <input type="text" id="playerName" placeholder="Your name" maxlength="15">
+                
+                <div class="difficulty-selector">
+                    <h3>Select Difficulty Level:</h3>
+                    <button class="difficulty-btn difficulty-easy" onclick="startGame('easy')">
+                        🟢 Easy<br><small>Slow-moving shrimp</small>
+                    </button>
+                    <button class="difficulty-btn difficulty-medium" onclick="startGame('medium')">
+                        🟡 Medium<br><small>Normal speed shrimp</small>
+                    </button>
+                    <button class="difficulty-btn difficulty-hard" onclick="startGame('hard')">
+                        🔴 Hard<br><small>Fast-moving shrimp</small>
+                    </button>
+                </div>
+                
+                <button class="btn-back" onclick="showScreen('mainMenu')">
+                    ← Back to Menu
+                </button>
+            </div>
+        </div>
+        
+        <!-- Game Screen -->
+        <div id="gameScreen" class="screen">
+            <div class="game-ui">
+                <div>Player: <span id="playerDisplay" style="color: #3498db; font-weight: bold;"></span></div>
+                <div>Difficulty: <span id="difficultyDisplay"></span></div>
+                <div>Score: <span id="score" style="color: #e74c3c; font-weight: bold;">0</span></div>
+                <div>Time: <span id="timer" style="color: #2ecc71; font-weight: bold;">60</span>s</div>
+            </div>
+            
+            <canvas id="gameCanvas" width="800" height="500"></canvas>
+            
+            <div class="game-instructions">
+                🎣 Click in the water to cast your line, click again to reel it in!
+            </div>
+            
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn-stop" onclick="endGameEarly()">
+                    🛑 Stop Game
+                </button>
+            </div>
+        </div>
+        
+        <!-- Leaderboard Screen -->
+        <div id="leaderboardScreen" class="screen">
+            <h2 style="text-align: center; margin-bottom: 20px; color: #2c3e50;">🏆 Sully Fishing Shrimp Leaderboard</h2>
+            
+            <div class="leaderboard-container">
+                <table id="leaderboardTable">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Player</th>
+                            <th>Score</th>
+                            <th>Difficulty</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboardBody">
+                        <!-- Leaderboard entries will be added here -->
+                    </tbody>
+                </table>
+                <div id="noScores" class="no-scores">No scores yet. Be the first to play!</div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn-back" onclick="showScreen('mainMenu')">
+                    ← Back to Menu
+                </button>
+            </div>
+        </div>
+        
+        <div class="water-animation"></div>
+    </div>
+
+    <script>
+        // Game state variables
+        let score = 0;
+        let timeLeft = 60;
+        let gameInterval = null;
+        let hook = { x: 0, y: 0, isThrown: false, isReeling: false };
+        let shrimps = [];
+        let playerName = '';
+        let difficulty = 'medium';
+        let shrimpSpeed = 2;
+        let maxShrimps = 5;
+        let isGameActive = false;
+        
+        // DOM Elements
+        const screens = document.querySelectorAll('.screen');
+        const playerNameInput = document.getElementById('playerName');
+        const playerDisplay = document.getElementById('playerDisplay');
+        const scoreDisplay = document.getElementById('score');
+        const timerDisplay = document.getElementById('timer');
+        const difficultyDisplay = document.getElementById('difficultyDisplay');
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const leaderboardBody = document.getElementById('leaderboardBody');
+        const noScores = document.getElementById('noScores');
+        
+        // Difficulty settings
+        const difficultySettings = {
+            easy: { 
+                shrimpSpeed: 1, 
+                spawnCount: 3, 
+                time: 60, 
+                color: '#2ecc71', 
+                label: 'Easy' 
+            },
+            medium: { 
+                shrimpSpeed: 2, 
+                spawnCount: 5, 
+                time: 60, 
+                color: '#f39c12', 
+                label: 'Medium' 
+            },
+            hard: { 
+                shrimpSpeed: 3.5, 
+                spawnCount: 7, 
+                time: 45, 
+                color: '#e74c3c', 
+                label: 'Hard' 
+            }
+        };
+        
+        // Show a specific screen
+        function showScreen(screenId) {
+            screens.forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+            
+            // Hide all sections when switching screens
+            document.querySelectorAll('.hidden-section').forEach(section => {
+                section.style.display = 'none';
+            });
+            
+            // Render leaderboard when showing leaderboard screen
+            if (screenId === 'leaderboardScreen') {
+                renderLeaderboard();
+            }
+        }
+        
+        // Toggle Tips/How to Play sections
+        function toggleSection(sectionId) {
+            const section = document.getElementById(sectionId);
+            if (section.style.display === 'block') {
+                section.style.display = 'none';
+            } else {
+                // Hide all sections first
+                document.querySelectorAll('.hidden-section').forEach(sec => {
+                    sec.style.display = 'none';
+                });
+                // Show the selected section
+                section.style.display = 'block';
+            }
+        }
+        
+        // Start the game
+        function startGame(level) {
+            playerName = playerNameInput.value.trim();
+            if (!playerName) {
+                alert('Please enter your name!');
+                return;
+            }
+            
+            difficulty = level;
+            const settings = difficultySettings[level];
+            shrimpSpeed = settings.shrimpSpeed;
+            maxShrimps = settings.spawnCount;
+            timeLeft = settings.time;
+            
+            // Setup UI
+            playerDisplay.textContent = playerName;
+            scoreDisplay.textContent = '0';
+            timerDisplay.textContent = timeLeft;
+            difficultyDisplay.textContent = settings.label;
+            difficultyDisplay.style.color = settings.color;
+            
+            // Switch to game screen
+            showScreen('gameScreen');
+            
+            // Reset game state
+            score = 0;
+            shrimps = [];
+            hook = { x: 0, y: 0, isThrown: false, isReeling: false };
+            isGameActive = true;
+            
+            // Spawn initial shrimps
+            for (let i = 0; i < maxShrimps; i++) {
+                spawnShrimp();
+            }
+            
+            // Start timer
+            gameInterval = setInterval(() => {
+                timeLeft--;
+                timerDisplay.textContent = timeLeft;
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+            
+            // Start game loop
+            animate();
+        }
+        
+        // Spawn a new shrimp
+        function spawnShrimp() {
+            const size = Math.random() * 20 + 20;
+            shrimps.push({
+                x: Math.random() * (canvas.width - 100) + 50,
+                y: Math.random() * (canvas.height - 200) + 200,
+                width: size,
+                height: size * 0.6,
+                vx: (Math.random() - 0.5) * shrimpSpeed * 2,
+                vy: (Math.random() - 0.5) * shrimpSpeed,
+                type: size < 30 ? 'small' : size < 40 ? 'medium' : 'large'
+            });
+        }
+        
+        // Handle canvas click
+        canvas.addEventListener('click', (e) => {
+            if (!isGameActive) return;
+            
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            if (!hook.isThrown) {
+                // Cast the hook
+                hook.x = x;
+                hook.y = y;
+                hook.isThrown = true;
+                hook.isReeling = false;
+            } else if (!hook.isReeling) {
+                // Reel in the hook
+                hook.isReeling = true;
+            }
+        });
+        
+        // Check hook-shrimp collision
+        function checkHookCollision() {
+            if (!hook.isThrown) return;
+            
+            for (let i = shrimps.length - 1; i >= 0; i--) {
+                const s = shrimps[i];
+                if (hook.x < s.x + s.width &&
+                    hook.x + 10 > s.x &&
+                    hook.y < s.y + s.height &&
+                    hook.y + 10 > s.y) {
+                    
+                    // Catch the shrimp!
+                    let points = 10;
+                    if (s.type === 'medium') points = 20;
+                    if (s.type === 'large') points = 30;
+                    
+                    score += points;
+                    scoreDisplay.textContent = score;
+                    
+                    // Remove caught shrimp and spawn a new one
+                    shrimps.splice(i, 1);
+                    spawnShrimp();
+                    
+                    // Start reeling in
+                    hook.isReeling = true;
+                }
+            }
+        }
+        
+        // Game animation loop
+        function animate() {
+            if (!isGameActive) return;
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw water
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, '#64b3f4');
+            gradient.addColorStop(1, '#1a2a6c');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw water surface
+            ctx.fillStyle = 'rgba(173, 216, 230, 0.4)';
+            ctx.fillRect(0, 0, canvas.width, 40);
+            
+            // Draw Sully character
+            ctx.fillStyle = '#3498db';
+            ctx.fillRect(50, 50, 60, 60);
+            ctx.fillStyle = '#2c3e50';
+            ctx.fillRect(60, 60, 5, 5);
+            ctx.fillRect(90, 60, 5, 5);
+            ctx.strokeStyle = '#2c3e50';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(110, 70);
+            ctx.lineTo(150, 30);
+            ctx.stroke();
+            
+            // Draw shrimps
+            shrimps.forEach(s => {
+                s.x += s.vx;
+                s.y += s.vy;
+                
+                // Bounce off walls
+                if (s.x <= 50 || s.x >= canvas.width - 50) s.vx *= -1;
+                if (s.y <= 100 || s.y >= canvas.height - 50) s.vy *= -1;
+                
+                // Draw shrimp based on type
+                if (s.type === 'small') ctx.fillStyle = '#e74c3c';
+                if (s.type === 'medium') ctx.fillStyle = '#c0392b';
+                if (s.type === 'large') ctx.fillStyle = '#9b59b6';
+                
+                ctx.fillRect(s.x, s.y, s.width, s.height);
+                
+                // Draw shrimp details
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+                ctx.fillRect(s.x + 5, s.y + 2, 3, 3);
+            });
+            
+            // Draw hook
+            if (hook.isThrown) {
+                ctx.strokeStyle = '#2c3e50';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(150, 30);
+                ctx.lineTo(hook.x, hook.y);
+                ctx.stroke();
+                
+                ctx.fillStyle = '#7f8c8d';
+                ctx.beginPath();
+                ctx.arc(hook.x, hook.y, 5, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Draw hook point
+                ctx.beginPath();
+                ctx.moveTo(hook.x - 3, hook.y + 3);
+                ctx.lineTo(hook.x, hook.y + 6);
+                ctx.lineTo(hook.x + 3, hook.y + 3);
+                ctx.stroke();
+            }
+            
+            // Reel in hook
+            if (hook.isThrown && hook.isReeling) {
+                const dx = 150 - hook.x;
+                const dy = 30 - hook.y;
+                const distance = Math.sqrt(dx*dx + dy*dy);
+                
+                if (distance > 5) {
+                    hook.x += dx * 0.1;
+                    hook.y += dy * 0.1;
+                } else {
+                    hook.isThrown = false;
+                    hook.isReeling = false;
+                }
+            }
+            
+            checkHookCollision();
+            requestAnimationFrame(animate);
+        }
+        
+        // End the game
+        function endGame() {
+            isGameActive = false;
+            clearInterval(gameInterval);
+            saveToLeaderboard();
+            alert(`🎣 Game Over!\nPlayer: ${playerName}\nScore: ${score}\nDifficulty: ${difficultySettings[difficulty].label}\nThanks for playing Sully Fishing Shrimp!`);
+            showScreen('mainMenu');
+        }
+        
+        // End game early
+        function endGameEarly() {
+            if (confirm("Are you sure you want to end the game?")) {
+                clearInterval(gameInterval);
+                isGameActive = false;
+                showScreen('mainMenu');
+            }
+        }
+        
+        // Save score to leaderboard
+        function saveToLeaderboard() {
+            const entry = {
+                name: playerName,
+                score: score,
+                difficulty: difficulty,
+                date: new Date().toLocaleDateString('en-US')
+            };
+            
+            const leaderboard = JSON.parse(localStorage.getItem('sullyFishingLeaderboard') || '[]');
+            leaderboard.push(entry);
+            leaderboard.sort((a, b) => b.score - a.score);
+            localStorage.setItem('sullyFishingLeaderboard', JSON.stringify(leaderboard.slice(0, 10)));
+        }
+        
+        // Render leaderboard
+        function renderLeaderboard() {
+            const leaderboard = JSON.parse(localStorage.getItem('sullyFishingLeaderboard') || []);
+            leaderboardBody.innerHTML = '';
+            
+            if (leaderboard.length === 0) {
+                noScores.style.display = 'block';
+                return;
+            }
+            
+            noScores.style.display = 'none';
+            
+            leaderboard.forEach((entry, index) => {
+                const row = document.createElement('tr');
+                
+                // Determine difficulty class
+                let diffClass = '';
+                let diffLabel = '';
+                if (entry.difficulty === 'easy') {
+                    diffClass = 'easy';
+                    diffLabel = 'Easy';
+                } else if (entry.difficulty === 'medium') {
+                    diffClass = 'medium';
+                    diffLabel = 'Medium';
+                } else {
+                    diffClass = 'hard';
+                    diffLabel = 'Hard';
+                }
+                
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${entry.name}</td>
+                    <td><strong>${entry.score}</strong></td>
+                    <td><span class="difficulty-cell ${diffClass}">${diffLabel}</span></td>
+                    <td>${entry.date}</td>
+                `;
+                leaderboardBody.appendChild(row);
+            });
+        }
+        
+        // Initialize the game
+        window.onload = function() {
+            // Set up canvas
+            canvas.width = 800;
+            canvas.height = 500;
+            
+            // Render leaderboard initially
+            renderLeaderboard();
+            
+            // Create bubbles
+            createBubbles();
+        };
+        
+        // Create animated bubbles
+        function createBubbles() {
+            const bubblesContainer = document.querySelector('.bubbles');
+            for (let i = 0; i < 15; i++) {
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble';
+                bubble.style.left = `${Math.random() * 100}%`;
+                bubble.style.animationDelay = `${Math.random() * 5}s`;
+                bubble.style.width = `${Math.random() * 10 + 5}px`;
+                bubble.style.height = bubble.style.width;
+                bubblesContainer.appendChild(bubble);
+            }
+        }
+    </script>
+</body>
+</html>

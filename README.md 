@@ -1,0 +1,22 @@
+# Sully Fishing Shrimp
+
+Catch as many shrimp as you can before time runs out!
+
+## How to Deploy to Vercel
+
+1. Create a new repository on GitHub
+2. Push these files to your repository
+3. Go to [Vercel](https://vercel.com) and sign in with GitHub
+4. Click "New Project" and select your repository
+5. Vercel will automatically detect the configuration and deploy your game
+6. Your game will be live at `https://your-project-name.vercel.app`
+
+## Game Features
+
+- Three difficulty levels (Easy, Medium, Hard)
+- Leaderboard to track high scores
+- Tips and tricks section
+- Responsive design works on all devices
+- Animated water effects and bubbles
+
+Enjoy the game!
